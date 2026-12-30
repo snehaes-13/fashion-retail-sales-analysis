@@ -1,0 +1,32 @@
+,value
+total_orders,2000
+date_min,2024-01-01
+date_max,2025-06-30
+gross_revenue_inr,5138549.39
+net_revenue_inr,4408468.82
+returned_orders,301
+return_rate_pct,15.05
+aov_net_inr,2204.23
+total_units,2699
+avg_discount_pct,15.82
+net_profit_inr,1627452.49
+net_margin_pct,36.92
+peak_month,2024-10
+peak_month_net_revenue_inr,377989.66
+top_category,Sarees
+top_category_net_revenue_inr,1207101.77
+top_category_share_pct,27.38
+highest_return_category,Footwear
+highest_return_category_pct,21.77
+online_return_rate_pct,18.45
+store_return_rate_pct,9.09
+online_net_revenue_share_pct,59.62
+store_net_revenue_share_pct,40.38
+online_aov_net_inr,2062.93
+store_aov_net_inr,2452.2
+top_product,Banarasi Style Saree
+top_product_net_revenue_inr,354889.14
+top_region,North
+top_region_net_revenue_inr,1325433.2
+top_return_reason,Size / Fit issue
+top_return_reason_share_pct,39.2

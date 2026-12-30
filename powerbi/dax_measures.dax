@@ -1,0 +1,176 @@
+// ============================================================================
+// Fashion and Retail Sales Analysis — Power BI DAX measures
+// Dataset: SYNTHETIC / SAMPLE data (data/fashion_retail_orders.csv).
+//          Not real company data.
+//
+// Setup:
+//   1. Get Data > Text/CSV > data/fashion_retail_orders.csv
+//   2. Rename the table to: Orders
+//   3. Mark order_date as Date type; returned as TRUE/FALSE (or 1/0 —
+//      if 1/0, replace `Orders[returned] = FALSE` with `Orders[returned] = 0`
+//      and `= TRUE` with `= 1` throughout).
+//   4. Create a Date table (see bottom) and relate Date[Date] -> Orders[order_date].
+//   5. Paste each measure below into Modeling > New measure.
+//
+// Definitions:
+//   revenue column = gross revenue before returns
+//   Net Revenue    = revenue from orders that were NOT returned
+// ============================================================================
+
+
+// ---- Core volume & revenue -------------------------------------------------
+
+Total Orders =
+COUNTROWS ( Orders )
+
+Total Units =
+SUM ( Orders[units] )
+
+Gross Revenue =
+SUM ( Orders[revenue] )
+
+Net Revenue =
+CALCULATE (
+    SUM ( Orders[revenue] ),
+    Orders[returned] = FALSE
+)
+
+Revenue Lost to Returns =
+[Gross Revenue] - [Net Revenue]
+
+Returned Orders =
+CALCULATE (
+    COUNTROWS ( Orders ),
+    Orders[returned] = TRUE
+)
+
+Return Rate % =
+DIVIDE ( [Returned Orders], [Total Orders], 0 )
+// Format as Percentage in the measure formatting pane.
+
+Avg Order Value =
+DIVIDE ( [Net Revenue], [Total Orders], 0 )
+
+Avg Discount % =
+AVERAGE ( Orders[discount_pct] )
+// Format as Percentage.
+
+Net Profit =
+CALCULATE (
+    SUM ( Orders[profit] ),
+    Orders[returned] = FALSE
+)
+
+Net Profit Margin % =
+DIVIDE ( [Net Profit], [Net Revenue], 0 )
+// Format as Percentage.
+
+
+// ---- Channel split ---------------------------------------------------------
+
+Revenue Online =
+CALCULATE (
+    [Net Revenue],
+    Orders[channel] = "Online"
+)
+
+Revenue Store =
+CALCULATE (
+    [Net Revenue],
+    Orders[channel] = "Store"
+)
+
+Online Revenue Share % =
+DIVIDE ( [Revenue Online], [Net Revenue], 0 )
+// Format as Percentage.
+
+Store Revenue Share % =
+DIVIDE ( [Revenue Store], [Net Revenue], 0 )
+// Format as Percentage.
+
+Return Rate Online % =
+DIVIDE (
+    CALCULATE ( [Returned Orders], Orders[channel] = "Online" ),
+    CALCULATE ( [Total Orders], Orders[channel] = "Online" ),
+    0
+)
+// Format as Percentage.
+
+Return Rate Store % =
+DIVIDE (
+    CALCULATE ( [Returned Orders], Orders[channel] = "Store" ),
+    CALCULATE ( [Total Orders], Orders[channel] = "Store" ),
+    0
+)
+// Format as Percentage.
+
+Avg Order Value Online =
+DIVIDE (
+    [Revenue Online],
+    CALCULATE ( [Total Orders], Orders[channel] = "Online" ),
+    0
+)
+
+Avg Order Value Store =
+DIVIDE (
+    [Revenue Store],
+    CALCULATE ( [Total Orders], Orders[channel] = "Store" ),
+    0
+)
+
+
+// ---- Category / product helpers --------------------------------------------
+
+Category Revenue Share % =
+DIVIDE (
+    [Net Revenue],
+    CALCULATE ( [Net Revenue], ALL ( Orders[category] ) ),
+    0
+)
+// Format as Percentage. Use in a category bar chart / table.
+
+Top Category Net Revenue =
+MAXX (
+    VALUES ( Orders[category] ),
+    [Net Revenue]
+)
+
+
+// ---- Time intelligence (requires the Date table below) ---------------------
+
+Net Revenue Previous Month =
+CALCULATE (
+    [Net Revenue],
+    DATEADD ( 'Date'[Date], -1, MONTH )
+)
+
+Net Revenue MoM % =
+DIVIDE (
+    [Net Revenue] - [Net Revenue Previous Month],
+    [Net Revenue Previous Month],
+    0
+)
+// Format as Percentage.
+
+Net Revenue YTD =
+TOTALYTD ( [Net Revenue], 'Date'[Date] )
+
+Net Revenue Rolling 3M =
+CALCULATE (
+    [Net Revenue],
+    DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -3, MONTH )
+)
+
+
+// ---- Date table (Modeling > New table) -------------------------------------
+// Date =
+// ADDCOLUMNS (
+//     CALENDAR ( DATE ( 2024, 1, 1 ), DATE ( 2025, 6, 30 ) ),
+//     "Year", YEAR ( [Date] ),
+//     "Month Number", MONTH ( [Date] ),
+//     "Month", FORMAT ( [Date], "MMM YYYY" ),
+//     "Year-Month", FORMAT ( [Date], "YYYY-MM" )
+// )
+// Then: mark as date table (Table tools > Mark as date table),
+//       sort "Month" by "Year-Month", and create the relationship
+//       Date[Date] (one) -> Orders[order_date] (many).
